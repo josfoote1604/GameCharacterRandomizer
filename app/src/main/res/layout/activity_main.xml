@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/card_smite"
-                android:minHeight="96dp"
+                android:minHeight="120dp"
                 android:text="SMITE 2"
                 android:textAllCaps="false"
                 android:textColor="@android:color/white"
@@ -50,18 +50,26 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:enabled="true"
-                android:text="Rainbow 6 Siege (Coming Soon)"
-                android:textAllCaps="false" />
+                android:background="@drawable/card_r6"
+                android:minHeight="120dp"
+                android:text="Rainbow 6 Siege"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
             <Button
                 android:id="@+id/buttonSelectOverwatch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:enabled="true"
-                android:text="Overwatch (Coming Soon)"
-                android:textAllCaps="false" />
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_overwatch"
+                android:minHeight="120dp"
+                android:text="Overwatch"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout

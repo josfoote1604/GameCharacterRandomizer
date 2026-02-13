@@ -1,4 +1,4 @@
-package com.example.gamecharacterrandomizer;
+package com.example.gamecharacterrandomizer.ui;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
@@ -15,6 +15,13 @@ import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.example.gamecharacterrandomizer.R;
+import com.example.gamecharacterrandomizer.data.GameDefinition;
+import com.example.gamecharacterrandomizer.data.OverwatchDefinition;
+import com.example.gamecharacterrandomizer.data.R6SiegeDefinition;
+import com.example.gamecharacterrandomizer.data.Smite2Definition;
+import com.example.gamecharacterrandomizer.logic.RandomizerEngine;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,11 +47,12 @@ public class MainActivity extends Activity {
     private RadioGroup randomizerGroup;
     private Spinner randomizerSpinner;
 
+    private final ThemeManager themeManager = new ThemeManager();
     private final List<EditText> playerInputs = new ArrayList<>();
     private final RandomizerEngine randomizerEngine = new RandomizerEngine();
     private final List<RandomizerEngine.Assignment> lastAssignments = new ArrayList<>();
 
-    private String selectedGame = "Smite 2";
+    private GameDefinition currentGame = new Smite2Definition();
     private String selectedRandomizer = RandomizerEngine.MODE_BALANCED;
 
     @Override
@@ -58,13 +66,9 @@ public class MainActivity extends Activity {
         wireAssignmentActions();
 
         loadPersistedState();
-        applySmiteTheme();
         renderPlayerInputs(loadCurrentNamesFromPrefs());
         updateSelectedGameLabel();
         randomizerSpinner.setSelection(selectedRandomizer.equals(RandomizerEngine.MODE_BALANCED) ? 0 : 1);
-        randomizerGroup.check(selectedRandomizer.equals(RandomizerEngine.MODE_BALANCED)
-                ? R.id.radioBalanced
-                : R.id.radioRandom);
         showScreen(loadScreenFromPrefs());
     }
 
@@ -97,17 +101,25 @@ public class MainActivity extends Activity {
 
     private void wireGameSelection() {
         findViewById(R.id.buttonSelectSmite).setOnClickListener(v -> {
-            selectedGame = "Smite 2";
-            updateSelectedGameLabel();
-            applySmiteTheme();
-            showScreen("players");
+            currentGame = new Smite2Definition();
+            onGameSelected();
         });
 
-        findViewById(R.id.buttonSelectR6).setOnClickListener(v ->
-                Toast.makeText(this, "Rainbow 6 Siege is coming soon.", Toast.LENGTH_SHORT).show());
+        findViewById(R.id.buttonSelectR6).setOnClickListener(v -> {
+            currentGame = new R6SiegeDefinition();
+            onGameSelected();
+        });
 
-        findViewById(R.id.buttonSelectOverwatch).setOnClickListener(v ->
-                Toast.makeText(this, "Overwatch is coming soon.", Toast.LENGTH_SHORT).show());
+        findViewById(R.id.buttonSelectOverwatch).setOnClickListener(v -> {
+            currentGame = new OverwatchDefinition();
+            onGameSelected();
+        });
+    }
+
+    private void onGameSelected() {
+        updateSelectedGameLabel();
+        themeManager.applyTheme(findViewById(android.R.id.content), currentGame);
+        showScreen("players");
     }
 
     private void wirePlayerSetup() {
@@ -172,14 +184,8 @@ public class MainActivity extends Activity {
             return;
         }
 
-        if (selectedRandomizer.equals(RandomizerEngine.MODE_RANDOM)) {
-            randomizerGroup.check(R.id.radioRandom);
-        } else {
-            randomizerGroup.check(R.id.radioBalanced);
-        }
-
         lastAssignments.clear();
-        lastAssignments.addAll(randomizerEngine.assignSmiteCharacters(names, selectedRandomizer));
+        lastAssignments.addAll(randomizerEngine.assign(currentGame, names, selectedRandomizer));
 
         assignmentsContainer.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(this);
@@ -190,12 +196,12 @@ public class MainActivity extends Activity {
             TextView playerName = row.findViewById(R.id.assignmentPlayerName);
             TextView characterInfo = row.findViewById(R.id.assignmentCharacterInfo);
 
-            icon.setImageResource(assignment.iconResId);
-            playerName.setText(assignment.playerName);
+            icon.setImageResource(assignment.getCharacter().getIconResId());
+            playerName.setText(assignment.getPlayerName());
             characterInfo.setText(getString(
                     R.string.assignment_format,
-                    assignment.characterName,
-                    assignment.role
+                    assignment.getCharacter().getName(),
+                    assignment.getCharacter().getRole()
             ));
 
             assignmentsContainer.addView(row);
@@ -258,7 +264,7 @@ public class MainActivity extends Activity {
     private void persistState() {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
-        editor.putString(KEY_GAME, selectedGame);
+        editor.putString(KEY_GAME, currentGame.getGameId());
         editor.putString(KEY_RANDOMIZER, selectedRandomizer);
         editor.putString(KEY_SCREEN, getVisibleScreenKey());
         saveNames(editor, KEY_NAMES_CURRENT, getPlayerNames(true));
@@ -267,8 +273,13 @@ public class MainActivity extends Activity {
 
     private void loadPersistedState() {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        selectedGame = prefs.getString(KEY_GAME, "Smite 2");
+        String gameId = prefs.getString(KEY_GAME, "smite2");
+        if ("r6".equals(gameId)) currentGame = new R6SiegeDefinition();
+        else if ("overwatch".equals(gameId)) currentGame = new OverwatchDefinition();
+        else currentGame = new Smite2Definition();
+
         selectedRandomizer = prefs.getString(KEY_RANDOMIZER, RandomizerEngine.MODE_BALANCED);
+        themeManager.applyTheme(findViewById(android.R.id.content), currentGame);
     }
 
     private String loadScreenFromPrefs() {
@@ -325,11 +336,7 @@ public class MainActivity extends Activity {
     }
 
     private void updateSelectedGameLabel() {
-        selectedGameLabel.setText(getString(R.string.selected_game_value, selectedGame));
+        selectedGameLabel.setText(getString(R.string.selected_game_value, currentGame.getDisplayName()));
     }
 
-    private void applySmiteTheme() {
-        View root = findViewById(R.id.rootLayout);
-        root.setBackgroundResource(R.drawable.bg_smite);
-    }
 }
