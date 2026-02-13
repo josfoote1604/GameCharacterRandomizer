@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">GameCharacterRandomizer</string>
+    <string name="title_game_selection">Choose Your Game</string>
+    <string name="subtitle_game_selection">Start with Smite 2. Rainbow 6 Siege and Overwatch are queued next.</string>
+    <string name="player_setup_desc">Create your party (1–5 players), save/load names, then pick a randomizer style.</string>
+    <string name="selected_game_value">Selected Game: %1$s</string>
+    <string name="player_hint">Player %1$d name</string>
+    <string name="assignment_format">%1$s • %2$s</string>
+
+    <string-array name="randomizer_types">
+        <item>Balanced Team Composition</item>
+        <item>Completely Random Composition</item>
+    </string-array>
 </resources>
