@@ -17,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.gamecharacterrandomizer.R;
+import com.example.gamecharacterrandomizer.data.CharacterInfo;
 import com.example.gamecharacterrandomizer.data.GameDefinition;
 import com.example.gamecharacterrandomizer.data.OverwatchDefinition;
 import com.example.gamecharacterrandomizer.data.R6SiegeDefinition;
@@ -119,6 +120,7 @@ public class MainActivity extends Activity {
     private void onGameSelected() {
         updateSelectedGameLabel();
         themeManager.applyTheme(findViewById(android.R.id.content), currentGame);
+        randomizerSpinner.setVisibility(View.VISIBLE);
         showScreen("players");
     }
 
@@ -191,21 +193,54 @@ public class MainActivity extends Activity {
         LayoutInflater inflater = LayoutInflater.from(this);
 
         for (RandomizerEngine.Assignment assignment : lastAssignments) {
-            View row = inflater.inflate(R.layout.item_assignment, assignmentsContainer, false);
-            ImageView icon = row.findViewById(R.id.assignmentIcon);
-            TextView playerName = row.findViewById(R.id.assignmentPlayerName);
-            TextView characterInfo = row.findViewById(R.id.assignmentCharacterInfo);
-
-            icon.setImageResource(assignment.getCharacter().getIconResId());
-            playerName.setText(assignment.getPlayerName());
-            characterInfo.setText(getString(
-                    R.string.assignment_format,
-                    assignment.getCharacter().getName(),
-                    assignment.getCharacter().getRole()
-            ));
-
-            assignmentsContainer.addView(row);
+            if (currentGame.isDualRole()) {
+                addDualRoleRow(inflater, assignment.getPlayerName(), assignment.getCharacters());
+            } else {
+                addRow(inflater, assignment.getPlayerName(), assignment.getCharacter());
+            }
         }
+    }
+
+    private void addDualRoleRow(LayoutInflater inflater, String playerName, List<CharacterInfo> characters) {
+        View row = inflater.inflate(R.layout.item_dual_assignment, assignmentsContainer, false);
+        TextView playerNameView = row.findViewById(R.id.assignmentPlayerName);
+        playerNameView.setText(playerName);
+
+        CharacterInfo attacker = characters.get(0);
+        CharacterInfo defender = characters.get(1);
+
+        ImageView attackerIcon = row.findViewById(R.id.attackerIcon);
+        TextView attackerName = row.findViewById(R.id.attackerName);
+        attackerIcon.setImageResource(attacker.getIconResId());
+        attackerName.setText(getString(R.string.assignment_format, attacker.getName(), getFormattedCategories(attacker)));
+
+        ImageView defenderIcon = row.findViewById(R.id.defenderIcon);
+        TextView defenderName = row.findViewById(R.id.defenderName);
+        defenderIcon.setImageResource(defender.getIconResId());
+        defenderName.setText(getString(R.string.assignment_format, defender.getName(), getFormattedCategories(defender)));
+
+        assignmentsContainer.addView(row);
+    }
+
+    private String getFormattedCategories(CharacterInfo character) {
+        return TextUtils.join(" / ", character.getCategories());
+    }
+
+    private void addRow(LayoutInflater inflater, String playerName, CharacterInfo character) {
+        View row = inflater.inflate(R.layout.item_assignment, assignmentsContainer, false);
+        ImageView icon = row.findViewById(R.id.assignmentIcon);
+        TextView playerNameView = row.findViewById(R.id.assignmentPlayerName);
+        TextView characterInfo = row.findViewById(R.id.assignmentCharacterInfo);
+
+        icon.setImageResource(character.getIconResId());
+        playerNameView.setText(playerName);
+        characterInfo.setText(getString(
+                R.string.assignment_format,
+                character.getName(),
+                character.getRole()
+        ));
+
+        assignmentsContainer.addView(row);
     }
 
     private void renderPlayerInputs(List<String> names) {

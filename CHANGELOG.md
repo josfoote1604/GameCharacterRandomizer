@@ -1,7 +1,9 @@
-# Changelog
+## R6 Randomizer Revamp
 
-## Version 1.0.0 (Initial Release)
+- **Dual-Role Assignments**: The Rainbow Six Siege randomizer now assigns each player both an attacker and a defender in the same shuffle.
+- **Categorized Operators**: Attackers and defenders are now broken into distinct categories (e.g., Hard Breacher, Anchor) to support balanced team compositions.
+- **Balanced Mode**: A new "Balanced" mode ensures a good mix of operator categories for each team, while the "Completely Random" mode remains available.
+- **No Duplicate Operators**: The randomizer now ensures that no two players are assigned the same operator in the same shuffle.
+- **New UI**: The assignment screen for R6 has been redesigned with a side-by-side, color-coded layout to clearly distinguish between attackers (red) and defenders (blue).
+- **Full Operator Roster**: The randomizer now includes the complete list of all operators in Rainbow Six Siege.
 
-*   Initial release of the Game Character Randomizer application.
-*   Support for Smite 2, Tom Clancy's Rainbow Six Siege, and Overwatch.
-*   Features: balanced and random character assignments, player name input, and save/load player lists.
