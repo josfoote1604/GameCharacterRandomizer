@@ -1,5 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="Theme.GameCharacterRandomizer" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.GameCharacterRandomizer" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/gcr_primary</item>
+        <item name="colorPrimaryVariant">@color/gcr_primary_variant</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/gcr_accent</item>
+        <item name="colorSecondaryVariant">@color/gcr_accent</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/gcr_bg</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <!-- Customize your theme here. -->
+    </style>
+
+    <style name="Theme.GCR" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/gcr_primary</item>
+        <item name="colorPrimaryVariant">@color/gcr_primary_variant</item>
+        <item name="colorSecondary">@color/gcr_accent</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/gcr_bg</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+    </style>
+
+    <!-- Base ThemeOverlay -->
+    <style name="ThemeOverlay.GCR" parent="Theme.MaterialComponents.DayNight.NoActionBar" />
+
+    <!-- Optional per-game overlays (you can apply at runtime via setTheme()) -->
+    <style name="ThemeOverlay.GCR.Smite2" parent="ThemeOverlay.GCR">
+        <item name="colorSecondary">@color/smite_accent</item>
+    </style>
+
+    <style name="ThemeOverlay.GCR.R6" parent="ThemeOverlay.GCR">
+        <item name="colorSecondary">@color/r6_accent</item>
+    </style>
+
+    <style name="ThemeOverlay.GCR.Overwatch" parent="ThemeOverlay.GCR">
+        <item name="colorSecondary">@color/ow_accent</item>
+    </style>
+
+    <!-- New TextInput Style -->
+    <style name="Widget.GCR.TextInput" parent="Widget.MaterialComponents.TextInputLayout.FilledBox">
+        <item name="hintTextColor">@color/gcr_muted</item>
+        <item name="android:textColorHint">@color/gcr_muted</item>
+        <item name="boxBackgroundColor">@color/gcr_surface_2</item>
+        <item name="boxStrokeColor">?attr/colorSecondary</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+    </style>
+
+    <!-- Shape Appearance Overlay for circular icons -->
+    <style name="ShapeAppearanceOverlay.MaterialComponents.Corner.Full" parent="">
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Segmented Toggle Button Style -->
+    <style name="Widget.GCR.SegmentedButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="cornerRadius">16dp</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">@color/gcr_surface_2</item>
+        <item name="android:textColor">@color/gcr_text</item>
+        <item name="backgroundTint">@color/segmented_bg</item>
+    </style>
+
 </resources>

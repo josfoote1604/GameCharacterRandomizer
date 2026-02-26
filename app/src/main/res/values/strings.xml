@@ -2,10 +2,26 @@
     <string name="app_name">GameCharacterRandomizer</string>
     <string name="title_game_selection">Choose Your Game</string>
     <string name="subtitle_game_selection">Select a game to start randomizing.</string>
-    <string name="player_setup_desc">Create your party (1–5 players), save/load names, then pick a randomizer style.</string>
+    <string name="player_setup_desc">Create your party (1–5), then choose a randomizer style.</string>
     <string name="selected_game_value">Selected Game: %1$s</string>
     <string name="player_hint">Player %1$d name</string>
     <string name="assignment_format">%1$s • %2$s</string>
+    <string name="party">Party</string>
+    <string name="add_players_desc">Add up to 5 players.</string>
+    <string name="add_player">+ Add Player</string>
+    <string name="save_names">Save Names</string>
+    <string name="load_names">Load Names</string>
+    <string name="randomizer_mode">Randomizer Mode</string>
+    <string name="balanced">Balanced</string>
+    <string name="random">Random</string>
+    <string name="mode_desc">Balanced tries to build a role-complete team. Random can repeat roles.</string>
+    <string name="continue_to_assignment">Continue to Assignment</string>
+    <string name="back_to_game_selection">Back to Game Selection</string>
+    <string name="assignments">Assignments</string>
+    <string name="tap_reshuffle">Tap reshuffle to reroll.</string>
+    <string name="reshuffle">Reshuffle</string>
+    <string name="edit_party">Edit Party</string>
+    <string name="char_icon_desc">Character icon</string>
 
     <string-array name="randomizer_types">
         <item>Balanced Team Composition</item>

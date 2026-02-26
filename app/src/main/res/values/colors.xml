@@ -5,11 +5,11 @@
 
     <color name="r6_primary">#314065</color>
     <color name="r6_primary_dark">#1A2540</color>
-    <color name="r6_accent">#C7D4F5</color>
+    <color name="r6_accent">#62D26F</color>
 
     <color name="smite_primary">#2C2C2C</color>
     <color name="smite_primary_dark">#1A1A1A</color>
-    <color name="smite_accent">#FFD700</color>
+    <color name="smite_accent">#F5B400</color>
 
     <color name="overwatch_primary">#092662</color>
     <color name="overwatch_primary_dark">#05173B</color>
@@ -17,4 +17,17 @@
 
     <color name="r6_attacker_red">#6A1E1E</color>
     <color name="r6_defender_blue">#2A3F6B</color>
+
+    <!-- New GCR Theme Colors -->
+    <color name="gcr_bg">#0E0F12</color>
+    <color name="gcr_surface">#151923</color>
+    <color name="gcr_surface_2">#1B2230</color>
+    <color name="gcr_text">#EAECEF</color>
+    <color name="gcr_muted">#9AA3B2</color>
+
+    <color name="gcr_primary">#121827</color>
+    <color name="gcr_primary_variant">#0F1422</color>
+    <color name="gcr_accent">#F5B400</color>
+
+    <color name="ow_accent">#FF8A1D</color>
 </resources>

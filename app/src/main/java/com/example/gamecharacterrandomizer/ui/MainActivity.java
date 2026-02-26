@@ -6,15 +6,16 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.RadioGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.gamecharacterrandomizer.R;
 import com.example.gamecharacterrandomizer.data.CharacterInfo;
@@ -23,6 +24,9 @@ import com.example.gamecharacterrandomizer.data.OverwatchDefinition;
 import com.example.gamecharacterrandomizer.data.R6SiegeDefinition;
 import com.example.gamecharacterrandomizer.data.Smite2Definition;
 import com.example.gamecharacterrandomizer.logic.RandomizerEngine;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.chip.Chip;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,10 +47,9 @@ public class MainActivity extends Activity {
     private View screenAssignments;
     private LinearLayout playerInputsContainer;
     private LinearLayout assignmentsContainer;
-    private Button buttonAddPlayer;
+    private MaterialButton buttonAddPlayer;
     private TextView selectedGameLabel;
-    private RadioGroup randomizerGroup;
-    private Spinner randomizerSpinner;
+    private MaterialButtonToggleGroup toggleMode;
 
     private final ThemeManager themeManager = new ThemeManager();
     private final List<EditText> playerInputs = new ArrayList<>();
@@ -59,7 +62,28 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
+        // Enable edge-to-edge
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        
         setContentView(R.layout.activity_main);
+
+        final View root = findViewById(R.id.root);
+        if (root != null) {
+            final int pL = root.getPaddingLeft();
+            final int pT = root.getPaddingTop();
+            final int pR = root.getPaddingRight();
+            final int pB = root.getPaddingBottom();
+
+            ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+                Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(pL, pT + sys.top, pR, pB + sys.bottom);
+                return insets;
+            });
+            
+            // Forces insets to apply immediately
+            ViewCompat.requestApplyInsets(root);
+        }
 
         bindViews();
         wireGameSelection();
@@ -69,7 +93,13 @@ public class MainActivity extends Activity {
         loadPersistedState();
         renderPlayerInputs(loadCurrentNamesFromPrefs());
         updateSelectedGameLabel();
-        randomizerSpinner.setSelection(selectedRandomizer.equals(RandomizerEngine.MODE_BALANCED) ? 0 : 1);
+        
+        if (selectedRandomizer.equals(RandomizerEngine.MODE_BALANCED)) {
+            toggleMode.check(R.id.btnBalanced);
+        } else {
+            toggleMode.check(R.id.btnRandom);
+        }
+        
         showScreen(loadScreenFromPrefs());
     }
 
@@ -88,16 +118,7 @@ public class MainActivity extends Activity {
         assignmentsContainer = findViewById(R.id.assignmentsContainer);
         buttonAddPlayer = findViewById(R.id.buttonAddPlayer);
         selectedGameLabel = findViewById(R.id.selectedGameLabel);
-        randomizerGroup = findViewById(R.id.randomizerGroup);
-        randomizerSpinner = findViewById(R.id.randomizerSpinner);
-
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this,
-                R.array.randomizer_types,
-                android.R.layout.simple_spinner_item
-        );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        randomizerSpinner.setAdapter(adapter);
+        toggleMode = findViewById(R.id.toggleMode);
     }
 
     private void wireGameSelection() {
@@ -120,7 +141,6 @@ public class MainActivity extends Activity {
     private void onGameSelected() {
         updateSelectedGameLabel();
         themeManager.applyTheme(findViewById(android.R.id.content), currentGame);
-        randomizerSpinner.setVisibility(View.VISIBLE);
         showScreen("players");
     }
 
@@ -144,9 +164,6 @@ public class MainActivity extends Activity {
         });
 
         findViewById(R.id.buttonToRandomizer).setOnClickListener(v -> {
-            selectedRandomizer = randomizerSpinner.getSelectedItemPosition() == 0
-                    ? RandomizerEngine.MODE_BALANCED
-                    : RandomizerEngine.MODE_RANDOM;
             if (getPlayerNames(false).isEmpty()) {
                 Toast.makeText(this, "Add at least one player.", Toast.LENGTH_SHORT).show();
                 return;
@@ -159,24 +176,18 @@ public class MainActivity extends Activity {
     }
 
     private void wireAssignmentActions() {
-        randomizerGroup.check(R.id.radioBalanced);
-        randomizerGroup.setOnCheckedChangeListener((group, checkedId) -> {
-            if (checkedId == R.id.radioBalanced) {
-                selectedRandomizer = RandomizerEngine.MODE_BALANCED;
-            } else {
-                selectedRandomizer = RandomizerEngine.MODE_RANDOM;
+        toggleMode.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                if (checkedId == R.id.btnBalanced) {
+                    selectedRandomizer = RandomizerEngine.MODE_BALANCED;
+                } else {
+                    selectedRandomizer = RandomizerEngine.MODE_RANDOM;
+                }
             }
         });
 
-        if (selectedRandomizer.equals(RandomizerEngine.MODE_RANDOM)) {
-            randomizerGroup.check(R.id.radioRandom);
-        }
-
-        findViewById(R.id.buttonAssign).setOnClickListener(v -> assignCharacters());
         findViewById(R.id.buttonReshuffle).setOnClickListener(v -> assignCharacters());
-
         findViewById(R.id.buttonBackToPlayers).setOnClickListener(v -> showScreen("players"));
-        findViewById(R.id.buttonBackToGamesFromAssignments).setOnClickListener(v -> showScreen("games"));
     }
 
     private void assignCharacters() {
@@ -199,6 +210,11 @@ public class MainActivity extends Activity {
                 addRow(inflater, assignment.getPlayerName(), assignment.getCharacter());
             }
         }
+        
+        Chip chipMode = findViewById(R.id.chipMode);
+        if (chipMode != null) {
+            chipMode.setText(selectedRandomizer.equals(RandomizerEngine.MODE_BALANCED) ? "Balanced" : "Random");
+        }
     }
 
     private void addDualRoleRow(LayoutInflater inflater, String playerName, List<CharacterInfo> characters) {
@@ -211,13 +227,17 @@ public class MainActivity extends Activity {
 
         ImageView attackerIcon = row.findViewById(R.id.attackerIcon);
         TextView attackerName = row.findViewById(R.id.attackerName);
+        TextView attackerRole = row.findViewById(R.id.attackerRole);
         attackerIcon.setImageResource(attacker.getIconResId());
-        attackerName.setText(getString(R.string.assignment_format, attacker.getName(), getFormattedCategories(attacker)));
+        attackerName.setText(attacker.getName());
+        attackerRole.setText(getFormattedCategories(attacker));
 
         ImageView defenderIcon = row.findViewById(R.id.defenderIcon);
         TextView defenderName = row.findViewById(R.id.defenderName);
+        TextView defenderRole = row.findViewById(R.id.defenderRole);
         defenderIcon.setImageResource(defender.getIconResId());
-        defenderName.setText(getString(R.string.assignment_format, defender.getName(), getFormattedCategories(defender)));
+        defenderName.setText(defender.getName());
+        defenderRole.setText(getFormattedCategories(defender));
 
         assignmentsContainer.addView(row);
     }
@@ -228,9 +248,10 @@ public class MainActivity extends Activity {
 
     private void addRow(LayoutInflater inflater, String playerName, CharacterInfo character) {
         View row = inflater.inflate(R.layout.item_assignment, assignmentsContainer, false);
-        ImageView icon = row.findViewById(R.id.assignmentIcon);
-        TextView playerNameView = row.findViewById(R.id.assignmentPlayerName);
-        TextView characterInfo = row.findViewById(R.id.assignmentCharacterInfo);
+        ImageView icon = row.findViewById(R.id.ivCharIcon);
+        TextView playerNameView = row.findViewById(R.id.tvPlayer);
+        TextView characterInfo = row.findViewById(R.id.tvCharacter);
+        Chip chipRole = row.findViewById(R.id.chipRole);
 
         icon.setImageResource(character.getIconResId());
         playerNameView.setText(playerName);
@@ -239,6 +260,9 @@ public class MainActivity extends Activity {
                 character.getName(),
                 character.getRole()
         ));
+        if (chipRole != null) {
+            chipRole.setText(character.getRole());
+        }
 
         assignmentsContainer.addView(row);
     }
@@ -267,16 +291,42 @@ public class MainActivity extends Activity {
         }
 
         View inputRow = LayoutInflater.from(this)
-                .inflate(R.layout.item_player_input, playerInputsContainer, false);
+                .inflate(R.layout.item_player_name, playerInputsContainer, false);
 
-        EditText editText = inputRow.findViewById(R.id.playerNameInput);
-        editText.setHint(getString(R.string.player_hint, playerInputs.size() + 1));
+        EditText editText = inputRow.findViewById(R.id.etName);
+        TextView tvSlot = inputRow.findViewById(R.id.tvSlot);
+        
+        int slot = playerInputs.size() + 1;
+        if (tvSlot != null) {
+            tvSlot.setText(String.valueOf(slot));
+        }
+        
+        editText.setHint(getString(R.string.player_hint, slot));
         if (!TextUtils.isEmpty(prefilledName)) {
             editText.setText(prefilledName);
         }
 
+        View btnRemove = inputRow.findViewById(R.id.btnRemove);
+        if (btnRemove != null) {
+            btnRemove.setOnClickListener(v -> {
+                playerInputs.remove(editText);
+                playerInputsContainer.removeView(inputRow);
+                updatePlayerSlots();
+            });
+        }
+
         playerInputs.add(editText);
         playerInputsContainer.addView(inputRow);
+    }
+
+    private void updatePlayerSlots() {
+        for (int i = 0; i < playerInputsContainer.getChildCount(); i++) {
+            View child = playerInputsContainer.getChildAt(i);
+            TextView tvSlot = child.findViewById(R.id.tvSlot);
+            if (tvSlot != null) {
+                tvSlot.setText(String.valueOf(i + 1));
+            }
+        }
     }
 
     private List<String> getPlayerNames(boolean includeBlanksAsDefaults) {
